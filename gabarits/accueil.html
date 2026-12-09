@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block classe %}page-accueil{% endblock %}
+{% block contenu %}
+<div class="signet long" data-couleur="{{ premier.couleur if premier else 'blanc' }}" id="signet-accueil" aria-hidden="true"></div>
+
+<header class="barre simple">
+  <div class="ligne-haut">
+    <span class="accueil">{{ titre_site }}</span>
+    {% include "_reglages.html" %}
+  </div>
+</header>
+
+<main id="contenu" class="accueil-contenu">
+  <section class="maintenant" aria-live="polite">
+    <p class="date-longue" id="maintenant-date"></p>
+    <h1 id="maintenant-heure">L’office divin</h1>
+    <p class="jour-latin" lang="la" id="maintenant-jour"></p>
+    <p class="actions">
+      <a class="bouton" id="maintenant-lien" href="{{ premier.iso if premier else '' }}/index.html">Ouvrir l’office du jour</a>
+      <a class="lien-discret" id="aujourdhui-lien" href="{{ premier.iso if premier else '' }}/index.html">Toutes les heures du jour</a>
+    </p>
+    <p class="explication">Le bréviaire romain de 1962, en latin avec la traduction française en regard,
+    pour chaque heure de chaque jour{% if premier and dernier %}, du {{ premier.date|date_longue }} au {{ dernier.date|date_longue }}{% endif %}.</p>
+  </section>
+
+  <section class="calendrier" aria-label="Calendrier">
+    {% for m in calendrier %}
+    <div class="mois">
+      <h2>{{ m.nom }}</h2>
+      <div class="grille" role="list">
+        {% for n in ["L", "M", "M", "J", "V", "S", "D"] %}<span class="entete-jour" aria-hidden="true">{{ n }}</span>{% endfor %}
+        {% for _ in range(m.decalage) %}<span class="case vide" aria-hidden="true"></span>{% endfor %}
+        {% for d in range(1, m.nb + 1) %}
+          {% set j = m.jours.get(d) %}
+          {% if j %}
+          <a class="case" role="listitem" href="{{ j.iso }}/index.html" data-date="{{ j.iso }}" data-couleur="{{ j.couleur }}" title="{{ j.nom }}">{{ d }}</a>
+          {% else %}
+          <span class="case absente" aria-hidden="true">{{ d }}</span>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+</main>
+<script type="application/json" id="jours-donnees">{{ donnees|safe }}</script>
+{% endblock %}

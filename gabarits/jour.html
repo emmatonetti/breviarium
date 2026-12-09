@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titre %}{{ date|date_longue|capitalize }} — {{ titre_site }}{% endblock %}
+{% block description %}Office du {{ date|date_longue }} : {{ jour.nom }}.{% endblock %}
+{% block classe %}page-jour{% endblock %}
+{% block contenu %}
+<div class="signet long" data-couleur="{{ jour.couleur }}" aria-hidden="true"></div>
+
+<header class="barre">
+  <div class="ligne-haut">
+    <a class="accueil" href="../index.html" aria-label="Accueil">{{ titre_site }}</a>
+    <nav class="navigation-jours" aria-label="Changer de jour">
+      {% if veille %}<a href="../{{ veille }}/index.html" rel="prev" aria-label="Veille">‹</a>{% else %}<span class="inactif" aria-hidden="true">‹</span>{% endif %}
+      <span class="date">{{ date|date_courte }}</span>
+      {% if lendemain %}<a href="../{{ lendemain }}/index.html" rel="next" aria-label="Lendemain">›</a>{% else %}<span class="inactif" aria-hidden="true">›</span>{% endif %}
+    </nav>
+    {% include "_reglages.html" %}
+  </div>
+</header>
+
+<main id="contenu" class="jour" data-date="{{ jour.iso }}">
+  <p class="date-longue">{{ date|date_longue|capitalize }}</p>
+  <h1 lang="la">{{ jour.nom }}</h1>
+  <p class="rang"><span lang="la">{{ jour.rang }}</span>, couleur liturgique {{ jour.couleur }}</p>
+  {% for n in jour.notes %}<p class="note-jour" lang="la">{{ n }}</p>{% endfor %}
+
+  <ol class="liste-heures">
+    {% for h in heures %}
+    <li data-heure="{{ h.slug }}">
+      <a href="{{ h.slug }}.html">
+        <span class="nom">{{ h.nom }}</span>
+        <span class="latin" lang="la">{{ h.latin }}</span>
+        <span class="moment">{{ h.moment|capitalize }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</main>
+{% endblock %}

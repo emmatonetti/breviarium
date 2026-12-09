@@ -1,0 +1,28 @@
+{# Panneau de réglages, commun à toutes les pages. Le JavaScript le rend actif. #}
+<details class="reglages">
+  <summary aria-label="Réglages d’affichage"><span aria-hidden="true">Aa</span></summary>
+  <div class="panneau">
+    {% if traduction %}
+    <fieldset>
+      <legend>Texte</legend>
+      <label><input type="radio" name="langue" value="deux" checked> Latin et français</label>
+      <label><input type="radio" name="langue" value="la"> Latin seul</label>
+      <label><input type="radio" name="langue" value="fr"> Français seul</label>
+    </fieldset>
+    {% endif %}
+    <fieldset>
+      <legend>Taille</legend>
+      <div class="boutons">
+        <button type="button" data-taille="-1" aria-label="Texte plus petit">A−</button>
+        <button type="button" data-taille="0" aria-label="Taille normale">A</button>
+        <button type="button" data-taille="1" aria-label="Texte plus grand">A+</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Thème</legend>
+      <label><input type="radio" name="theme" value="auto" checked> Comme l’appareil</label>
+      <label><input type="radio" name="theme" value="clair"> Clair</label>
+      <label><input type="radio" name="theme" value="sombre"> Sombre, pour prier la nuit</label>
+    </fieldset>
+  </div>
+</details>

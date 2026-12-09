@@ -1,0 +1,46 @@
+{# Une ligne de texte (latin ou traduction), selon son genre. #}
+{% macro ligne(l, langue) -%}
+{% if l.genre == "vide" %}<div class="vide"></div>
+{% elif l.genre == "manque" %}<p class="manque {{ langue }}" aria-hidden="true"></p>
+{% elif l.genre == "titre" %}<p class="sous-titre {{ langue }}" lang="{{ langue }}">{{ l.html|safe }}</p>
+{% elif l.genre == "soustitre" %}<p class="sous-titre {{ langue }}" lang="{{ langue }}">{{ l.html|safe }}</p>
+{% elif l.genre == "reference" %}<p class="reference {{ langue }}" lang="{{ langue }}">{{ l.html|safe }}</p>
+{% elif l.genre == "rubrique" %}<p class="rubrique {{ langue }}" lang="{{ langue }}">{{ l.html|safe }}</p>
+{% else %}<p class="{{ l.genre }} {{ langue }}" lang="{{ langue }}">{{ l.html|safe }}</p>
+{% endif %}
+{%- endmacro %}
+
+{# Un bloc de l'office : titre de section puis lignes, latin et traduction en regard. #}
+{% macro bloc(b) -%}
+{% set titre = b.titre %}
+<section class="bloc{% if titre and titre.note == 'omis' %} omis{% endif %}">
+{% if b.aligne %}
+  {% for la, fr in b.paires %}
+    {% if loop.first and la.genre == "titre" %}
+  <h2 class="titre-bloc">
+    <span class="la" lang="la">{{ la.html|safe }}</span>
+    {% if traduction %}<span class="fr" lang="fr">{{ fr.html|safe }}</span>{% endif %}
+  </h2>
+      {% if la.note == "omis" %}
+  <p class="note-bloc">Omis aujourd’hui.</p>
+      {% elif la.note %}
+  <p class="note-bloc"><span class="la" lang="la">{{ la.note }}</span>{% if traduction %}<span class="fr" lang="fr">{{ fr.note }}</span>{% endif %}</p>
+      {% endif %}
+    {% elif la.genre == "vide" %}
+  <div class="vide"></div>
+    {% else %}
+  <div class="paire {{ la.genre }}">
+    {{ ligne(la, "la") }}
+    {% if traduction %}{{ ligne(fr, "fr") }}{% endif %}
+  </div>
+    {% endif %}
+  {% endfor %}
+{% else %}
+  {# Les deux colonnes n'ont pas le même nombre de lignes : on les montre côte à côte, sans correspondance ligne à ligne. #}
+  <div class="libre">
+    <div class="colonne la" lang="la">{% for l in b.latin %}{{ ligne(l, "la") }}{% endfor %}</div>
+    {% if traduction %}<div class="colonne fr" lang="fr">{% for l in b.traduction %}{{ ligne(l, "fr") }}{% endfor %}</div>{% endif %}
+  </div>
+{% endif %}
+</section>
+{%- endmacro %}

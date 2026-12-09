@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titre %}Page introuvable — {{ titre_site }}{% endblock %}
+{% block classe %}page-404{% endblock %}
+{% block contenu %}
+<main id="contenu" class="introuvable">
+  <h1>Cette page n’existe pas sur le site</h1>
+  {% if premier and dernier %}
+  <p>Le site contient les offices du {{ premier.date|date_longue }} au {{ dernier.date|date_longue }}.
+  Pour une autre date, il faut régénérer le site.</p>
+  {% endif %}
+  <p><a class="bouton" href="{{ racine }}/index.html">Revenir à l’accueil</a></p>
+</main>
+{% endblock %}

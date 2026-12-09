@@ -1,0 +1,7 @@
+# Site généré et moteur téléchargé : ils ne vont pas dans le dépôt.
+site/
+vendor/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/

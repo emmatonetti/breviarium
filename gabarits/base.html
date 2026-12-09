@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titre %}{{ titre_site }}{% endblock %}</title>
+<meta name="description" content="{% block description %}L’office divin selon le bréviaire romain de 1962, en latin et en français.{% endblock %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Alegreya+SC:wght@400;500&display=swap">
+<link rel="stylesheet" href="{{ racine }}/statique/style.css">
+<link rel="icon" href="{{ racine }}/statique/icone.svg" type="image/svg+xml">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15171c" media="(prefers-color-scheme: dark)">
+<script>
+  // Réglages enregistrés (langue, taille, thème), appliqués avant l'affichage
+  // pour éviter un clignotement.
+  try {
+    var p = JSON.parse(localStorage.getItem("breviaire") || "{}");
+    var r = document.documentElement;
+    if (p.langue) r.dataset.langue = p.langue;
+    if (p.theme) r.dataset.theme = p.theme;
+    if (p.taille) r.style.setProperty("--pas", p.taille);
+  } catch (e) {}
+</script>
+</head>
+<body class="{% block classe %}{% endblock %}{% if not traduction %} sans-traduction{% endif %}" data-racine="{{ racine }}">
+<a class="evitement" href="#contenu">Aller au texte</a>
+{% block contenu %}{% endblock %}
+<footer class="pied">
+  <p>Textes du bréviaire romain (rubriques de 1960) assemblés par le moteur libre
+  <a href="https://github.com/DivinumOfficium/divinum-officium">Divinum Officium</a> (licence MIT).
+  {% if traduction %}Psautier français de Fillion ; traductions du propre : abbaye Sainte-Madeleine du Barroux.{% endif %}</p>
+</footer>
+<script src="{{ racine }}/statique/app.js" defer></script>
+</body>
+</html>

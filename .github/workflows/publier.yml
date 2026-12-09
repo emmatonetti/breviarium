@@ -1,0 +1,74 @@
+# Génère le site et le publie sur GitHub Pages.
+# - à chaque envoi (push) sur la branche main ;
+# - automatiquement chaque lundi, pour que le site couvre toujours
+#   la semaine passée et les quatre mois à venir ;
+# - à la demande, depuis l'onglet « Actions » (bouton « Run workflow »).
+
+name: Publier le site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * 1"   # lundi, 3 h 17 UTC
+  workflow_dispatch:
+    inputs:
+      jours:
+        description: "Nombre de jours à générer"
+        default: "128"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dépendances
+        run: pip install -r requirements.txt
+
+      - name: Moteur Divinum Officium (gardé en cache)
+        uses: actions/cache@v4
+        with:
+          path: vendor/divinum-officium
+          key: moteur-${{ hashFiles('scripts/recuperer_moteur.sh') }}
+
+      - name: Récupérer le moteur
+        run: bash scripts/recuperer_moteur.sh
+
+      - name: Générer le site
+        env:
+          TZ: Europe/Paris
+        run: >
+          python -m breviaire.construire
+          --jours "${{ github.event.inputs.jours || '128' }}"
+          --taches 4
+          --base "/${{ github.event.repository.name }}"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4
