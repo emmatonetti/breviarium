@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block titre %}Le bréviaire romain de 1962 : l’office divin de saint Pie X avant Vatican II — {{ titre_site }}{% endblock %}
+{% block description %}Qu’est-ce que le bréviaire romain de 1962 ? Le psautier de saint Pie X, les rubriques de 1960, les huit heures de l’office et leurs différences avec la liturgie des heures d’après Vatican II.{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block classe %}page-apropos{% endblock %}
+{% block contenu %}
+{% include "_barre.html" %}
+
+<main id="contenu" class="page-texte">
+  <h1>Le bréviaire romain de 1962</h1>
+  <p class="chapeau">L’office divin traditionnel, tel qu’il était prié dans toute l’Église latine
+  avant la réforme liturgique de Vatican II, en latin avec sa traduction française.</p>
+
+  <h2>Qu’est-ce que le bréviaire ?</h2>
+  <p>Le bréviaire est le livre de l’<strong>office divin</strong>, la prière officielle de l’Église
+  qui sanctifie les heures du jour et de la nuit. Les prêtres et les religieux étaient tenus de le
+  réciter chaque jour ; les laïcs peuvent en dire librement une ou plusieurs heures.
+  On l’appelle aujourd’hui aussi la <strong>liturgie des heures</strong>.</p>
+
+  <h2>Le bréviaire de saint Pie X</h2>
+  <p>En 1911, par la constitution <i>Divino Afflatu</i>, saint Pie X réorganise le psautier du
+  bréviaire romain : les cent cinquante psaumes sont répartis sur la semaine de façon plus
+  équilibrée entre les heures. Ce psautier est resté celui du bréviaire romain jusqu’à
+  la réforme qui a suivi le concile Vatican II.</p>
+
+  <h2>Les rubriques de 1960</h2>
+  <p>En 1960, Jean XXIII promulgue un nouveau code des rubriques qui simplifie le calendrier et
+  la manière de célébrer l’office. Le bréviaire qui l’applique, souvent appelé
+  <strong>bréviaire de 1962</strong> comme le missel de la même époque, garde le psautier de
+  saint Pie X. C’est cette forme de l’office que suivent aujourd’hui les communautés attachées
+  à la liturgie traditionnelle, et c’est celle que donne ce site.</p>
+
+  <h2>Les huit heures de l’office</h2>
+  <ul class="liste-simple">
+    {% for h in heures %}<li><strong>{{ h.nom }}</strong> <span lang="la">({{ h.latin }})</span> : {{ h.moment }}.</li>{% endfor %}
+  </ul>
+  <p>Aucun laïc n’est tenu de les dire toutes. Beaucoup choisissent deux ou trois heures, par
+  exemple Laudes, Vêpres et Complies, ou Prime le matin et Complies le soir.</p>
+
+  <h2>Ce qui a changé après Vatican II</h2>
+  <p>La liturgie des heures promulguée par Paul VI en 1970 répartit le psautier sur quatre
+  semaines au lieu d’une, supprime Prime et remplace Matines par l’office des lectures,
+  qui peut se dire à toute heure. Ce site donne l’office tel qu’il était avant cette réforme.</p>
+
+  <h2>Comment utiliser ce site</h2>
+  <p>La page d’accueil ouvre directement l’heure qui correspond au moment de la journée.
+  Le menu « Autre office », en haut de chaque page, permet de choisir un autre jour ou une autre
+  heure, et le <a href="calendrier.html">calendrier</a> donne la fête et la couleur liturgique de
+  chaque jour. Le bouton « Aa » règle l’affichage : latin et français côte à côte, latin seul ou
+  français seul, taille du texte, thème sombre pour prier la nuit.</p>
+
+  <h2>D’où viennent les textes ?</h2>
+  <p>Le calendrier et les textes latins sont calculés par le projet libre
+  <a href="https://github.com/DivinumOfficium/divinum-officium">Divinum Officium</a>.
+  {% if traduction %}La traduction française des psaumes est celle du chanoine Fillion ; celle du
+  Nouveau Testament, du chanoine Crampon ; les traductions du propre sont l’œuvre de l’abbaye
+  Sainte-Madeleine du Barroux.{% endif %}</p>
+</main>
+{% endblock %}

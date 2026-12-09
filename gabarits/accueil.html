@@ -1,47 +1,49 @@
 {% extends "base.html" %}
+{% block titre %}Bréviaire romain de 1962 en latin et français — l’office divin traditionnel de saint Pie X{% endblock %}
+{% block description %}Le bréviaire de saint Pie X selon les rubriques de 1960 : l’office divin d’avant Vatican II, chaque jour et à chaque heure, en latin avec la traduction française. Matines, Laudes, Prime, Vêpres, Complies.{% endblock %}
+{% block donnees %}
+{% if url_site %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": titre_site,
+  "alternateName": ["Bréviaire romain de 1962", "Bréviaire de saint Pie X latin-français"],
+  "url": url_site ~ "/",
+  "inLanguage": ["fr", "la"],
+  "description": "L’office divin selon le bréviaire romain de saint Pie X et les rubriques de 1960, en latin et en français."
+}|json|safe }}</script>
+{% endif %}
+{% endblock %}
 {% block classe %}page-accueil{% endblock %}
 {% block contenu %}
-<div class="signet long" data-couleur="{{ premier.couleur if premier else 'blanc' }}" id="signet-accueil" aria-hidden="true"></div>
+<div class="signet" data-couleur="blanc" id="signet-accueil" aria-hidden="true"></div>
+{% set est_accueil = true %}
+{% include "_barre.html" %}
 
-<header class="barre simple">
-  <div class="ligne-haut">
-    <span class="accueil">{{ titre_site }}</span>
-    {% include "_reglages.html" %}
+<main id="contenu" class="office">
+  {# L'office du moment est chargé ici par le script (statique/app.js). #}
+  <div id="office-du-moment" aria-live="polite">
+    <p class="attente">Ouverture de l’office du moment…</p>
+    <noscript>
+      <p class="attente">Pour ouvrir l’office du jour, choisis la date dans le
+      <a href="calendrier.html">calendrier</a>.</p>
+    </noscript>
   </div>
-</header>
-
-<main id="contenu" class="accueil-contenu">
-  <section class="maintenant" aria-live="polite">
-    <p class="date-longue" id="maintenant-date"></p>
-    <h1 id="maintenant-heure">L’office divin</h1>
-    <p class="jour-latin" lang="la" id="maintenant-jour"></p>
-    <p class="actions">
-      <a class="bouton" id="maintenant-lien" href="{{ premier.iso if premier else '' }}/index.html">Ouvrir l’office du jour</a>
-      <a class="lien-discret" id="aujourdhui-lien" href="{{ premier.iso if premier else '' }}/index.html">Toutes les heures du jour</a>
-    </p>
-    <p class="explication">Le bréviaire romain de 1962, en latin avec la traduction française en regard,
-    pour chaque heure de chaque jour{% if premier and dernier %}, du {{ premier.date|date_longue }} au {{ dernier.date|date_longue }}{% endif %}.</p>
-  </section>
-
-  <section class="calendrier" aria-label="Calendrier">
-    {% for m in calendrier %}
-    <div class="mois">
-      <h2>{{ m.nom }}</h2>
-      <div class="grille" role="list">
-        {% for n in ["L", "M", "M", "J", "V", "S", "D"] %}<span class="entete-jour" aria-hidden="true">{{ n }}</span>{% endfor %}
-        {% for _ in range(m.decalage) %}<span class="case vide" aria-hidden="true"></span>{% endfor %}
-        {% for d in range(1, m.nb + 1) %}
-          {% set j = m.jours.get(d) %}
-          {% if j %}
-          <a class="case" role="listitem" href="{{ j.iso }}/index.html" data-date="{{ j.iso }}" data-couleur="{{ j.couleur }}" title="{{ j.nom }}">{{ d }}</a>
-          {% else %}
-          <span class="case absente" aria-hidden="true">{{ d }}</span>
-          {% endif %}
-        {% endfor %}
-      </div>
-    </div>
-    {% endfor %}
-  </section>
 </main>
-<script type="application/json" id="jours-donnees">{{ donnees|safe }}</script>
+
+<section class="presentation" aria-labelledby="presentation-titre">
+  <h2 id="presentation-titre">Le bréviaire romain de 1962, en latin et en français</h2>
+  <p>Ce site donne chaque jour l’office divin tel qu’on le priait avant Vatican II :
+  le <strong>bréviaire romain de saint Pie X</strong>, avec le calendrier et les
+  <strong>rubriques de 1960</strong>, celui que suivent aujourd’hui les communautés attachées
+  à la liturgie traditionnelle. Le texte latin est accompagné de sa traduction française, ligne à ligne.</p>
+  <p>À l’ouverture, le site affiche l’heure qui correspond au moment de la journée :
+  Matines la nuit, Laudes à l’aurore, Prime, Tierce, Sexte et None au fil du jour,
+  Vêpres le soir et Complies avant de dormir. Le menu « Autre office », en haut de la page,
+  permet de choisir un autre jour ou une autre heure.</p>
+  <p class="liens-presentation">
+    <a href="calendrier.html">Calendrier liturgique</a>
+    <a href="apropos.html">Qu’est-ce que le bréviaire de 1962 ?</a>
+  </p>
+</section>
 {% endblock %}

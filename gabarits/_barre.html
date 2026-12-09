@@ -1,0 +1,33 @@
+{#
+  Barre du haut, commune à toutes les pages.
+  Variables : est_accueil (le nom du site devient le titre h1),
+  date et heure (facultatives) pour la navigation entre jours et heures.
+#}
+<header class="barre">
+  <div class="ligne-haut">
+    {% if est_accueil %}
+    <h1 class="nom-site"><a href="{{ racine }}/index.html">{{ titre_site }}</a></h1>
+    {% else %}
+    <a class="nom-site" href="{{ racine }}/index.html">{{ titre_site }}</a>
+    {% endif %}
+    {% include "_menu.html" %}
+    {% include "_reglages.html" %}
+  </div>
+  {% if date or est_accueil %}
+  <div class="ligne-bas">
+    <nav class="navigation-jours" aria-label="Changer de jour">
+      {% if date %}
+        {% set cible = (heure.slug ~ ".html") if heure else "index.html" %}
+        {% if veille %}<a href="../{{ veille }}/{{ cible }}" rel="prev" aria-label="Veille">‹</a>{% else %}<span class="inactif" aria-hidden="true">‹</span>{% endif %}
+        <a class="date" href="index.html" title="Toutes les heures du jour">{{ date|date_courte }}</a>
+        {% if lendemain %}<a href="../{{ lendemain }}/{{ cible }}" rel="next" aria-label="Lendemain">›</a>{% else %}<span class="inactif" aria-hidden="true">›</span>{% endif %}
+      {% endif %}
+    </nav>
+    <nav class="onglets" aria-label="Heures du jour">
+      {% if date %}
+      {% for h in heures %}<a href="{{ h.slug }}.html"{% if heure and h.slug == heure.slug %} aria-current="page"{% endif %}>{{ h.nom }}</a>{% endfor %}
+      {% endif %}
+    </nav>
+  </div>
+  {% endif %}
+</header>

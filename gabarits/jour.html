@@ -1,21 +1,10 @@
 {% extends "base.html" %}
-{% block titre %}{{ date|date_longue|capitalize }} — {{ titre_site }}{% endblock %}
-{% block description %}Office du {{ date|date_longue }} : {{ jour.nom }}.{% endblock %}
+{% block titre %}Office divin du {{ date|date_longue }} — {{ jour.nom }} — Bréviaire romain 1962{% endblock %}
+{% block description %}{{ jour.nom }}, {{ date|date_longue }} : toutes les heures de l’office selon le bréviaire de saint Pie X (rubriques de 1960), de Matines à Complies, en latin et en français.{% endblock %}
 {% block classe %}page-jour{% endblock %}
 {% block contenu %}
 <div class="signet long" data-couleur="{{ jour.couleur }}" aria-hidden="true"></div>
-
-<header class="barre">
-  <div class="ligne-haut">
-    <a class="accueil" href="../index.html" aria-label="Accueil">{{ titre_site }}</a>
-    <nav class="navigation-jours" aria-label="Changer de jour">
-      {% if veille %}<a href="../{{ veille }}/index.html" rel="prev" aria-label="Veille">‹</a>{% else %}<span class="inactif" aria-hidden="true">‹</span>{% endif %}
-      <span class="date">{{ date|date_courte }}</span>
-      {% if lendemain %}<a href="../{{ lendemain }}/index.html" rel="next" aria-label="Lendemain">›</a>{% else %}<span class="inactif" aria-hidden="true">›</span>{% endif %}
-    </nav>
-    {% include "_reglages.html" %}
-  </div>
-</header>
+{% include "_barre.html" %}
 
 <main id="contenu" class="jour" data-date="{{ jour.iso }}">
   <p class="date-longue">{{ date|date_longue|capitalize }}</p>

@@ -2,12 +2,12 @@
 {% block titre %}Page introuvable — {{ titre_site }}{% endblock %}
 {% block classe %}page-404{% endblock %}
 {% block contenu %}
-<main id="contenu" class="introuvable">
+<main id="contenu" class="page-texte">
   <h1>Cette page n’existe pas sur le site</h1>
-  {% if premier and dernier %}
-  <p>Le site contient les offices du {{ premier.date|date_longue }} au {{ dernier.date|date_longue }}.
-  Pour une autre date, il faut régénérer le site.</p>
+  {% if debut and fin %}
+  <p>Le site contient les offices du {{ debut|date_longue }} au {{ fin|date_longue }}.</p>
   {% endif %}
-  <p><a class="bouton" href="{{ racine }}/index.html">Revenir à l’accueil</a></p>
+  <p><a class="bouton" href="{{ racine }}/index.html">Ouvrir l’office de maintenant</a></p>
+  <p><a href="{{ racine }}/calendrier.html">Voir le calendrier</a></p>
 </main>
 {% endblock %}

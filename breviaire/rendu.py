@@ -1,4 +1,4 @@
-"""Mise en page HTML des offices, des jours et de l'accueil (gabarits Jinja2)."""
+"""Mise en page HTML du site (gabarits Jinja2) et fichiers pour les moteurs de recherche."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import datetime as dt
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from xml.sax.saxutils import escape as xml_escape
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
@@ -33,7 +34,7 @@ def date_courte(d: dt.date) -> str:
 
 @dataclass
 class Jour:
-    """Ce qu'on retient d'un jour pour l'accueil et la page du jour."""
+    """Ce qu'on retient d'un jour pour l'accueil, le calendrier et la page du jour."""
     date: dt.date
     nom: str
     rang: str
@@ -46,7 +47,9 @@ class Jour:
 
 
 class Rendu:
-    def __init__(self, titre_site: str, traduction: bool = True):
+    def __init__(self, titre_site: str, *, traduction: bool = True, url: str = "",
+                 google: str = "", debut: dt.date | None = None, fin: dt.date | None = None):
+        self.url = url.rstrip("/")
         self.env = Environment(
             loader=FileSystemLoader(RACINE / "gabarits"),
             autoescape=select_autoescape(["html"]),
@@ -57,9 +60,27 @@ class Rendu:
             titre_site=titre_site,
             heures=HEURES,
             traduction=traduction,
+            url_site=self.url,
+            google=google,
+            debut=debut,
+            fin=fin,
+            canonique=self.canonique,
         )
         self.env.filters["date_longue"] = date_longue
         self.env.filters["date_courte"] = date_courte
+        self.env.filters["json"] = lambda v: json.dumps(v, ensure_ascii=False)
+
+    # Adresse complète d'une page, pour les balises canoniques et le plan du site.
+    # « index.html » s'écrit comme le dossier qui le contient.
+    def canonique(self, chemin: str) -> str:
+        if not self.url:
+            return ""
+        if chemin.endswith("index.html"):
+            chemin = chemin[: -len("index.html")]
+        return f"{self.url}/{chemin}"
+
+    def _page(self, gabarit: str, **contexte) -> str:
+        return self.env.get_template(gabarit).render(**contexte)
 
     def office(self, office: Office, date: dt.date, heure: Heure, dates: set[dt.date]) -> str:
         i = HEURES.index(heure)
@@ -72,8 +93,10 @@ class Rendu:
 
         precedente = (HEURES[i - 1], lien(date, HEURES[i - 1])) if i > 0 else (HEURES[-1], lien(veille, HEURES[-1]))
         suivante = (HEURES[i + 1], lien(date, HEURES[i + 1])) if i < len(HEURES) - 1 else (HEURES[0], lien(lendemain, HEURES[0]))
-        return self.env.get_template("office.html").render(
+        return self._page(
+            "office.html",
             racine="..",
+            chemin=f"{date.isoformat()}/{heure.slug}.html",
             office=office,
             date=date,
             heure=heure,
@@ -85,8 +108,10 @@ class Rendu:
 
     def jour(self, jour: Jour, dates: set[dt.date]) -> str:
         veille, lendemain = jour.date - dt.timedelta(days=1), jour.date + dt.timedelta(days=1)
-        return self.env.get_template("jour.html").render(
+        return self._page(
+            "jour.html",
             racine="..",
+            chemin=f"{jour.iso}/index.html",
             jour=jour,
             date=jour.date,
             veille=veille.isoformat() if veille in dates else None,
@@ -94,36 +119,47 @@ class Rendu:
         )
 
     def accueil(self, jours: list[Jour]) -> str:
-        donnees = {
-            j.iso: {"nom": j.nom, "rang": j.rang, "couleur": j.couleur, "date": date_longue(j.date)}
-            for j in jours
-        }
+        return self._page("accueil.html", racine=".", chemin="index.html", jours=jours)
+
+    def calendrier(self, jours: list[Jour]) -> str:
         mois: dict[tuple[int, int], list[Jour]] = {}
         for j in jours:
             mois.setdefault((j.date.year, j.date.month), []).append(j)
-        calendrier = []
-        for (annee, m), liste in sorted(mois.items()):
+        liste = []
+        for (annee, m), js in sorted(mois.items()):
             premier = dt.date(annee, m, 1)
-            calendrier.append({
+            liste.append({
                 "nom": f"{MOIS[m - 1].capitalize()} {annee}",
                 "decalage": premier.weekday(),
-                "jours": {j.date.day: j for j in liste},
+                "jours": {j.date.day: j for j in js},
                 "nb": (dt.date(annee + m // 12, m % 12 + 1, 1) - premier).days,
             })
-        return self.env.get_template("accueil.html").render(
-            racine=".",
-            jours=jours,
-            calendrier=calendrier,
-            donnees=json.dumps(donnees, ensure_ascii=False),
-            premier=jours[0] if jours else None,
-            dernier=jours[-1] if jours else None,
-        )
+        return self._page("calendrier.html", racine=".", chemin="calendrier.html", calendrier=liste,
+                          premier=jours[0] if jours else None, dernier=jours[-1] if jours else None)
 
-    def introuvable(self, jours: list[Jour], base: str = "") -> str:
+    def apropos(self) -> str:
+        return self._page("apropos.html", racine=".", chemin="apropos.html")
+
+    def introuvable(self, base: str = "") -> str:
         # La page 404 est servie à n'importe quelle adresse : ses liens
         # doivent donc partir de la racine du site, pas du dossier courant.
-        return self.env.get_template("404.html").render(
-            racine=base.rstrip("/"),
-            premier=jours[0] if jours else None,
-            dernier=jours[-1] if jours else None,
-        )
+        return self._page("404.html", racine=base.rstrip("/"), chemin="404.html")
+
+    # ------------------------------------------------------------------
+    # Pour les moteurs de recherche
+
+    def plan_du_site(self, chemins: list[str]) -> str:
+        """sitemap.xml : la liste de toutes les pages, pour Google et les autres."""
+        aujourdhui = dt.date.today().isoformat()
+        lignes = ['<?xml version="1.0" encoding="UTF-8"?>',
+                  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+        for c in chemins:
+            lignes.append(f"  <url><loc>{xml_escape(self.canonique(c))}</loc><lastmod>{aujourdhui}</lastmod></url>")
+        lignes.append("</urlset>")
+        return "\n".join(lignes) + "\n"
+
+    def robots(self) -> str:
+        texte = "User-agent: *\nAllow: /\n"
+        if self.url:
+            texte += f"\nSitemap: {self.url}/sitemap.xml\n"
+        return texte

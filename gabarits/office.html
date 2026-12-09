@@ -1,29 +1,30 @@
 {% extends "base.html" %}
 {% from "_ligne.html" import bloc %}
-{% block titre %}{{ heure.nom }}, {{ date|date_longue }} — {{ titre_site }}{% endblock %}
-{% block description %}{{ heure.nom }} du {{ date|date_longue }} : {{ office.jour }}. Latin et français.{% endblock %}
+{% block titre %}{{ heure.nom }} du {{ date|date_longue }} — Bréviaire romain 1962 latin-français{% endblock %}
+{% block description %}{{ heure.nom }} ({{ heure.latin }}) du {{ date|date_longue }}, {{ office.jour }} : l’office divin selon le bréviaire de saint Pie X (rubriques de 1960), texte latin et traduction française.{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block donnees %}
+{% if url_site %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": heure.nom ~ " du " ~ (date|date_longue),
+  "headline": heure.latin ~ " — " ~ office.jour,
+  "url": canonique(chemin),
+  "inLanguage": ["la", "fr"],
+  "isPartOf": {"@type": "WebSite", "name": titre_site, "url": url_site ~ "/"},
+  "about": "Office divin, bréviaire romain de 1962"
+}|json|safe }}</script>
+{% endif %}
+{% endblock %}
 {% block classe %}page-office{% endblock %}
 {% block contenu %}
 <div class="signet" data-couleur="{{ office.couleur }}" aria-hidden="true"></div>
-
-<header class="barre">
-  <div class="ligne-haut">
-    <a class="accueil" href="../index.html" aria-label="Accueil">{{ titre_site }}</a>
-    <nav class="navigation-jours" aria-label="Changer de jour">
-      {% if veille %}<a href="../{{ veille }}/{{ heure.slug }}.html" rel="prev" aria-label="{{ heure.nom }} de la veille">‹</a>{% else %}<span class="inactif" aria-hidden="true">‹</span>{% endif %}
-      <a class="date" href="index.html">{{ date|date_courte }}</a>
-      {% if lendemain %}<a href="../{{ lendemain }}/{{ heure.slug }}.html" rel="next" aria-label="{{ heure.nom }} du lendemain">›</a>{% else %}<span class="inactif" aria-hidden="true">›</span>{% endif %}
-    </nav>
-    {% include "_reglages.html" %}
-  </div>
-  <nav class="onglets" aria-label="Heures du jour">
-    {% for h in heures %}<a href="{{ h.slug }}.html"{% if h.slug == heure.slug %} aria-current="page"{% endif %}>{{ h.nom }}</a>{% endfor %}
-  </nav>
-</header>
+{% include "_barre.html" %}
 
 <main id="contenu" class="office">
   <div class="entete">
-    <h1 lang="la">{{ office.titre }}</h1>
+    <h1 class="titre-office" lang="la">{{ office.titre }}</h1>
     <p class="jour-latin" lang="la">{{ office.jour }}</p>
     <p class="rang"><span lang="la">{{ office.rang }}</span>, couleur liturgique {{ office.couleur }}</p>
     {% for n in office.notes %}<p class="note-jour" lang="la">{{ n }}</p>{% endfor %}

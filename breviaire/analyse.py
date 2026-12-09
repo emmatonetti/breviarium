@@ -183,9 +183,12 @@ def _nettoyer(ligne: str) -> str:
     ligne = re.sub(r'<span class="[^"]*">\s*</span>', "", ligne)
     ligne = re.sub(r"<(i|b)>\s*</\1>", "", ligne)
     ligne = re.sub(r"\s{2,}", " ", ligne)
-    # Astérisque de la médiante, flexe et croix de renvoi : en rouge, comme
-    # dans un bréviaire imprimé.
-    ligne = re.sub(r"(?<=\s)([*†‡])(?=\s|$)", r'<span class="r">\1</span>', ligne)
+    # Le moteur marque d'un ‡ l'endroit où l'antienne reprend dans le psaume :
+    # utile pour le chant au chœur, déroutant pour la lecture. On le retire.
+    ligne = re.sub(r'\s*<span class="r sm">‡</span>', "", ligne).replace("‡", "")
+    # Astérisque de la médiante et flexe : en rouge, comme dans un bréviaire imprimé.
+    ligne = re.sub(r"(?<=\s)([*†])(?=\s|$)", r'<span class="r">\1</span>', ligne)
+    ligne = re.sub(r"\s{2,}", " ", ligne)
     return ligne.strip()
 
 

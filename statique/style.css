@@ -129,34 +129,41 @@ a:hover { text-decoration-color: currentColor; }
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--filet);
-}
-.ligne-haut {
-  max-width: var(--largeur);
-  margin: 0 auto;
-  padding: 0.45rem 2.75rem 0.45rem 1rem;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
   font-size: 1rem;
 }
-.accueil {
+.ligne-haut, .ligne-bas {
+  max-width: var(--largeur);
+  margin: 0 auto;
+  padding: 0 2.75rem 0 1rem;
+  display: flex;
+  align-items: center;
+}
+.ligne-haut { gap: 0.5rem; padding-top: 0.45rem; padding-bottom: 0.45rem; }
+.ligne-bas { gap: 0.75rem; }
+
+.nom-site {
+  margin: 0 auto 0 0;
   font-family: var(--capitales);
+  font-weight: 400;
+  font-size: 1.05rem;
   color: var(--rubrique);
-  text-decoration: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 }
+.nom-site, .nom-site a { text-decoration: none; }
+
 .navigation-jours {
-  margin-left: auto;
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 0.15rem;
 }
+.navigation-jours:empty { display: none; }
 .navigation-jours a, .navigation-jours .inactif {
   display: inline-grid;
   place-items: center;
-  min-width: 2.25rem;
+  min-width: 2rem;
   height: 2.25rem;
   text-decoration: none;
   font-size: 1.35rem;
@@ -165,27 +172,24 @@ a:hover { text-decoration-color: currentColor; }
 }
 .navigation-jours .date {
   font-size: 1rem;
-  min-width: 0;
-  padding: 0 0.35rem;
+  padding: 0 0.3rem;
   white-space: nowrap;
 }
 .navigation-jours a:hover { background: var(--filet); }
 .inactif { color: var(--filet); }
 
 .onglets {
-  max-width: var(--largeur);
-  margin: 0 auto;
+  flex: 1;
+  min-width: 0;
   display: flex;
-  gap: 0.25rem;
+  gap: 0.15rem;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 0 1rem;
-  font-size: 1rem;
 }
 .onglets::-webkit-scrollbar { display: none; }
 .onglets a {
   flex: none;
-  padding: 0.35rem 0.6rem 0.45rem;
+  padding: 0.4rem 0.55rem 0.45rem;
   text-decoration: none;
   color: var(--trad);
   border-bottom: 2px solid transparent;
@@ -195,22 +199,23 @@ a:hover { text-decoration-color: currentColor; }
   border-bottom-color: var(--rubrique);
 }
 
-/* ---------- Réglages ---------- */
+/* ---------- Menus déroulants : « Autre office » et réglages ---------- */
 
-.reglages { position: relative; }
-.reglages summary {
+.menu, .reglages { position: relative; flex: none; }
+.menu summary, .reglages summary {
   list-style: none;
   cursor: pointer;
   display: inline-grid;
   place-items: center;
-  width: 2.25rem;
   height: 2.25rem;
   border: 1px solid var(--filet);
   border-radius: 4px;
-  font-size: 0.95rem;
 }
-.reglages summary::-webkit-details-marker { display: none; }
-.reglages[open] summary { border-color: var(--rubrique); color: var(--rubrique); }
+.menu summary { padding: 0 0.7rem; }
+.reglages summary { width: 2.25rem; font-size: 0.95rem; }
+.menu summary::-webkit-details-marker, .reglages summary::-webkit-details-marker { display: none; }
+.menu[open] summary, .reglages[open] summary { border-color: var(--rubrique); color: var(--rubrique); }
+
 .panneau {
   position: absolute;
   right: 0;
@@ -222,14 +227,43 @@ a:hover { text-decoration-color: currentColor; }
   padding: 0.75rem 1rem;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
   font-size: 1rem;
+  z-index: 30;
 }
+.menu .panneau { display: grid; gap: 0.6rem; }
+.menu .panneau > a { text-decoration: none; }
+.menu .panneau > a:hover { color: var(--rubrique); }
+.maintenant-lien { color: var(--rubrique); }
+.choix {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--filet);
+  border-bottom: 1px solid var(--filet);
+}
+.choix label { display: grid; gap: 0.15rem; color: var(--trad); font-size: 0.9rem; }
+.choix input, .choix select, .choix button {
+  font: inherit;
+  font-size: 1rem;
+  color: var(--encre);
+  background: var(--papier);
+  border: 1px solid var(--filet);
+  border-radius: 4px;
+  padding: 0.3rem 0.45rem;
+}
+.choix button {
+  background: var(--rubrique);
+  color: var(--papier);
+  border-color: var(--rubrique);
+  cursor: pointer;
+}
+
 .panneau fieldset { border: 0; margin: 0 0 0.6rem; padding: 0; }
 .panneau fieldset:last-child { margin-bottom: 0; }
 .panneau legend { color: var(--rubrique); font-family: var(--capitales); padding: 0; margin-bottom: 0.15rem; }
-.panneau label { display: flex; gap: 0.5rem; align-items: center; padding: 0.12rem 0; cursor: pointer; }
+.reglages .panneau label { display: flex; gap: 0.5rem; align-items: center; padding: 0.12rem 0; cursor: pointer; }
 .panneau input { accent-color: var(--rubrique); }
 .panneau .boutons { display: flex; gap: 0.4rem; }
-.panneau button {
+.reglages .panneau button {
   font: inherit;
   min-width: 2.6rem;
   padding: 0.2rem 0.5rem;
@@ -239,7 +273,7 @@ a:hover { text-decoration-color: currentColor; }
   border-radius: 4px;
   cursor: pointer;
 }
-.panneau button:hover { border-color: var(--rubrique); }
+.reglages .panneau button:hover { border-color: var(--rubrique); }
 
 /* ---------- Page d'un office ---------- */
 
@@ -253,7 +287,7 @@ a:hover { text-decoration-color: currentColor; }
   margin: 0 auto 2.25rem;
   max-width: 34rem;
 }
-.entete h1 {
+.titre-office {
   font-family: var(--capitales);
   font-weight: 500;
   color: var(--rubrique);
@@ -264,6 +298,7 @@ a:hover { text-decoration-color: currentColor; }
 .jour-latin { font-style: italic; margin: 0; font-size: 1.12em; }
 .rang, .note-jour { color: var(--trad); margin: 0.2rem 0 0; font-size: 0.9em; }
 .note-jour { font-style: italic; }
+.attente { text-align: center; color: var(--discret); margin: 3rem auto; max-width: 30rem; }
 
 .bloc { margin: 0 0 1.9rem; }
 .titre-bloc {
@@ -335,7 +370,7 @@ a:hover { text-decoration-color: currentColor; }
 
 /* ---------- Page d'un jour ---------- */
 
-.jour, .accueil-contenu, .introuvable {
+.jour, .page-texte, .presentation {
   max-width: 40rem;
   margin: 0 auto;
   padding: 3rem 1.25rem 3rem;
@@ -372,19 +407,34 @@ a:hover { text-decoration-color: currentColor; }
 .liste-heures li.maintenant a { padding-left: 0.85rem; }
 .liste-heures li.maintenant .moment::after { content: " — c’est l’heure"; color: var(--rubrique); }
 
-/* ---------- Accueil ---------- */
+/* ---------- Pages de texte : calendrier, à propos ---------- */
 
-.maintenant { padding: 1rem 0 2.5rem; border-bottom: 1px solid var(--filet); }
-.maintenant h1 {
+.page-texte h1 {
   font-family: var(--capitales);
   font-weight: 500;
   color: var(--rubrique);
-  font-size: calc(var(--corps) * 2.8);
-  line-height: 1;
-  margin: 0 0 0.5rem;
+  font-size: calc(var(--corps) * 2);
+  line-height: 1.1;
+  margin: 0 0 0.75rem;
 }
-.maintenant .jour-latin { font-size: 1.2em; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin: 1.6rem 0 1.2rem; }
+.page-texte h2, .presentation h2 {
+  font-family: var(--capitales);
+  font-weight: 500;
+  color: var(--rubrique);
+  font-size: 1.2em;
+  margin: 2rem 0 0.4rem;
+}
+.page-texte p, .presentation p { margin: 0 0 0.9em; }
+.chapeau { font-size: 1.1em; color: var(--trad); }
+.liste-simple { padding-left: 1.2em; margin: 0 0 0.9em; }
+.liste-simple li { margin-bottom: 0.25em; }
+
+.presentation { border-top: 1px solid var(--filet); color: var(--trad); }
+.presentation h2 { margin-top: 0; }
+.presentation strong { color: var(--encre); font-weight: 500; }
+.liens-presentation { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.liens-presentation a { color: var(--rubrique); }
+
 .bouton {
   display: inline-block;
   background: var(--rubrique);
@@ -394,11 +444,9 @@ a:hover { text-decoration-color: currentColor; }
   border-radius: 4px;
 }
 .bouton:hover { filter: brightness(1.08); }
-.lien-discret { color: var(--trad); }
-.explication { color: var(--trad); font-size: 0.95em; margin: 0; }
 
-.calendrier { display: grid; gap: 2rem; margin-top: 2.25rem; max-width: 24rem; }
-.mois h2 { font-family: var(--capitales); font-weight: 500; font-size: 1.15em; color: var(--rubrique); margin: 0 0 0.5rem; }
+.calendrier { display: grid; gap: 2rem; margin-top: 2rem; max-width: 24rem; }
+.mois h2 { margin: 0 0 0.5rem; }
 .grille { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.2rem; }
 .entete-jour { text-align: center; font-size: 0.8em; color: var(--discret); padding-bottom: 0.15rem; }
 .case {
@@ -433,7 +481,10 @@ a.case.aujourdhui { outline: 1.5px solid var(--rubrique); }
   color: var(--discret);
   font-size: 0.78rem;
   line-height: 1.5;
+  border-top: 1px solid var(--filet);
 }
+.pied nav { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; margin-bottom: 0.75rem; font-size: 0.9rem; }
+.pied nav a { color: var(--trad); }
 
 /* ---------- Petits écrans : le latin, puis sa traduction juste dessous ---------- */
 
@@ -445,14 +496,13 @@ a.case.aujourdhui { outline: 1.5px solid var(--rubrique); }
   .titre-bloc .fr { font-size: 0.85em; }
   .libre .colonne.fr { margin-top: 0.75rem; padding-top: 0.6rem; border-top: 1px dashed var(--filet); }
   .office { padding-top: 1.75rem; }
-  .ligne-haut { padding-right: 1.9rem; }
-  .onglets { padding-right: 1.9rem; }
-  .accueil { max-width: 38vw; }
+  .ligne-haut, .ligne-bas { padding-right: 1.9rem; padding-left: 0.75rem; }
+  .ligne-bas { gap: 0.25rem; }
   .signet { right: 0.35rem; width: 0.8rem; height: 4.75rem; }
   .signet.long { height: 7rem; }
 }
 
 @media print {
-  .barre, .signet, .suite, .pied, .evitement { display: none !important; }
+  .barre, .signet, .suite, .pied, .evitement, .presentation { display: none !important; }
   body { background: #fff; color: #000; }
 }

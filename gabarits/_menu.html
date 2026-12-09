@@ -1,0 +1,24 @@
+{# Menu « Autre office » : revenir à l'heure du moment, choisir un jour et une heure, calendrier. #}
+<details class="menu">
+  <summary>Autre office</summary>
+  <div class="panneau">
+    <a class="maintenant-lien" href="{{ racine }}/index.html">L’office de maintenant</a>
+    <form class="choix" action="{{ racine }}/calendrier.html" data-racine="{{ racine }}">
+      <label>Jour
+        <input type="date" name="date" required
+          {% if debut %}min="{{ debut.isoformat() }}"{% endif %}
+          {% if fin %}max="{{ fin.isoformat() }}"{% endif %}
+          {% if date %}value="{{ date.isoformat() }}"{% endif %}>
+      </label>
+      <label>Heure
+        <select name="heure">
+          {% for h in heures %}<option value="{{ h.slug }}"{% if heure and h.slug == heure.slug %} selected{% endif %}>{{ h.nom }}</option>{% endfor %}
+          <option value="index"{% if date and not heure %} selected{% endif %}>Toutes les heures du jour</option>
+        </select>
+      </label>
+      <button type="submit">Ouvrir</button>
+    </form>
+    <a href="{{ racine }}/calendrier.html">Calendrier</a>
+    <a href="{{ racine }}/apropos.html">À propos du bréviaire</a>
+  </div>
+</details>

@@ -1,4 +1,5 @@
-// Bréviaire romain — réglages d'affichage et « l'heure de maintenant ».
+// Bréviaire romain — réglages d'affichage, menu « Autre office »
+// et ouverture de l'office du moment sur la page d'accueil.
 
 (function () {
   "use strict";
@@ -33,6 +34,7 @@
       appliquer();
     }
   });
+
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-taille]");
     if (b) {
@@ -42,15 +44,26 @@
       appliquer();
       return;
     }
-    // Fermer le panneau de réglages en cliquant ailleurs.
-    document.querySelectorAll("details.reglages[open]").forEach(function (d) {
+    // Un seul menu ouvert à la fois ; un clic ailleurs les ferme.
+    document.querySelectorAll("details.menu[open], details.reglages[open]").forEach(function (d) {
       if (!d.contains(e.target)) d.removeAttribute("open");
     });
   });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") document.querySelectorAll("details.reglages[open]").forEach(function (d) { d.removeAttribute("open"); });
-  });
+
   appliquer();
+
+  // ---------------------------------------------------------------------
+  // Menu « Autre office » : ouvrir le jour et l'heure choisis.
+
+  document.addEventListener("submit", function (e) {
+    var f = e.target.closest("form.choix");
+    if (!f) return;
+    e.preventDefault();
+    var date = f.elements.date.value;
+    var heure = f.elements.heure.value;
+    if (!date) return;
+    location.href = racine + "/" + date + "/" + heure + ".html";
+  });
 
   // ---------------------------------------------------------------------
   // Quelle heure dire maintenant ? Avant 4 h du matin, on est encore dans
@@ -69,10 +82,6 @@
     [17, "vepres"],
     [20.5, "complies"],
   ];
-  var NOMS = {
-    matines: "Matines", laudes: "Laudes", prime: "Prime", tierce: "Tierce",
-    sexte: "Sexte", none: "None", vepres: "Vêpres", complies: "Complies",
-  };
 
   function iso(d) {
     var m = String(d.getMonth() + 1).padStart(2, "0");
@@ -94,21 +103,6 @@
 
   var m = maintenant();
 
-  // Sur petit écran, faire défiler la rangée d'onglets jusqu'à l'heure ouverte.
-  var actif = document.querySelector('.onglets [aria-current="page"]');
-  if (actif && actif.parentElement.scrollWidth > actif.parentElement.clientWidth) {
-    var rangee = actif.parentElement;
-    rangee.scrollLeft = actif.offsetLeft - (rangee.clientWidth - actif.offsetWidth) / 2;
-  }
-
-  // Flèches du clavier : jour précédent ou suivant.
-  document.addEventListener("keydown", function (e) {
-    if (e.altKey || e.ctrlKey || e.metaKey || /input|textarea|select/i.test(e.target.tagName)) return;
-    var rel = e.key === "ArrowLeft" ? "prev" : e.key === "ArrowRight" ? "next" : null;
-    var a = rel && document.querySelector('.navigation-jours a[rel="' + rel + '"]');
-    if (a) location.href = a.href;
-  });
-
   // Page d'un jour : signaler l'heure en cours.
   var jour = document.querySelector("main.jour");
   if (jour && jour.dataset.date === m.date) {
@@ -116,38 +110,96 @@
     if (li) li.classList.add("maintenant");
   }
 
-  // Accueil : proposer l'heure du moment.
-  var donnees = document.getElementById("jours-donnees");
-  if (donnees) {
-    var jours = {};
-    try { jours = JSON.parse(donnees.textContent); } catch (e) {}
-    var info = jours[m.date];
-    var lien = document.getElementById("maintenant-lien");
-    var tous = document.getElementById("aujourdhui-lien");
-    var aujourdhui = iso(new Date());
-    document.querySelectorAll('.case[data-date="' + aujourdhui + '"]').forEach(function (c) {
-      c.classList.add("aujourdhui");
-      c.setAttribute("aria-current", "date");
-    });
-    if (info) {
-      document.getElementById("maintenant-date").textContent =
-        info.date.charAt(0).toUpperCase() + info.date.slice(1);
-      document.getElementById("maintenant-heure").textContent = NOMS[m.heure];
-      document.getElementById("maintenant-jour").textContent = info.nom;
-      lien.href = racine + "/" + m.date + "/" + m.heure + ".html";
-      lien.textContent = "Ouvrir les " + NOMS[m.heure];
-      if (m.heure === "none" || m.heure === "prime" || m.heure === "tierce" || m.heure === "sexte") {
-        lien.textContent = "Ouvrir " + NOMS[m.heure];
-      }
-      tous.href = racine + "/" + m.date + "/index.html";
-      var signet = document.getElementById("signet-accueil");
-      if (signet) signet.dataset.couleur = info.couleur;
-    } else {
-      document.getElementById("maintenant-jour").textContent =
-        "Le site ne contient pas encore la date d’aujourd’hui : il faut le régénérer.";
-      lien.removeAttribute("href");
-      lien.setAttribute("aria-disabled", "true");
-      lien.textContent = "Date absente du site";
+  // Calendrier : entourer aujourd'hui.
+  document.querySelectorAll('.case[data-date="' + iso(new Date()) + '"]').forEach(function (c) {
+    c.classList.add("aujourdhui");
+    c.setAttribute("aria-current", "date");
+  });
+
+  // Sur petit écran, faire défiler la rangée d'onglets jusqu'à l'heure ouverte.
+  function centrerOnglet() {
+    var actif = document.querySelector('.onglets [aria-current="page"]');
+    if (actif && actif.parentElement.scrollWidth > actif.parentElement.clientWidth) {
+      var rangee = actif.parentElement;
+      rangee.scrollLeft = actif.offsetLeft - rangee.offsetLeft - (rangee.clientWidth - actif.offsetWidth) / 2;
     }
   }
+  centrerOnglet();
+
+  // Flèches du clavier : jour précédent ou suivant.
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      document.querySelectorAll("details.menu[open], details.reglages[open]").forEach(function (d) { d.removeAttribute("open"); });
+      return;
+    }
+    if (e.altKey || e.ctrlKey || e.metaKey || /input|textarea|select/i.test(e.target.tagName)) return;
+    var rel = e.key === "ArrowLeft" ? "prev" : e.key === "ArrowRight" ? "next" : null;
+    var a = rel && document.querySelector('.navigation-jours a[rel="' + rel + '"]');
+    if (a) location.href = a.href;
+  });
+
+  // ---------------------------------------------------------------------
+  // Accueil : afficher directement l'office du moment, sans changer d'adresse.
+  // La page de l'office est chargée, puis son contenu est placé ici ; ses
+  // liens sont réécrits pour rester justes depuis l'accueil.
+
+  var zone = document.getElementById("office-du-moment");
+  if (!zone) return;
+
+  var adresse = new URL(racine + "/" + m.date + "/" + m.heure + ".html", location.href);
+
+  function absolus(racineElt) {
+    racineElt.querySelectorAll("a[href]").forEach(function (a) {
+      a.setAttribute("href", new URL(a.getAttribute("href"), adresse).href);
+    });
+    return racineElt;
+  }
+
+  // Le menu « Autre office » propose le jour et l'heure affichés.
+  document.querySelectorAll("form.choix").forEach(function (f) {
+    if (f.elements.date) f.elements.date.value = m.date;
+    if (f.elements.heure) f.elements.heure.value = m.heure;
+  });
+
+  fetch(adresse.href)
+    .then(function (r) {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.text();
+    })
+    .then(function (texte) {
+      var doc = new DOMParser().parseFromString(texte, "text/html");
+      var office = doc.querySelector("main.office");
+      if (!office) throw new Error("page sans office");
+
+      // Le titre de l'heure devient un h2 : le h1 de l'accueil est le nom du site.
+      var h1 = office.querySelector("h1");
+      if (h1) {
+        var h2 = document.createElement("h2");
+        h2.className = h1.className;
+        h2.setAttribute("lang", "la");
+        h2.innerHTML = h1.innerHTML;
+        h1.replaceWith(h2);
+      }
+      zone.replaceChildren.apply(zone, Array.from(absolus(office).childNodes));
+
+      var nav = doc.querySelector(".navigation-jours");
+      var onglets = doc.querySelector(".onglets");
+      if (nav) document.querySelector(".barre .navigation-jours").replaceWith(absolus(nav));
+      if (onglets) document.querySelector(".barre .onglets").replaceWith(absolus(onglets));
+      var signet = doc.querySelector(".signet");
+      var ici = document.getElementById("signet-accueil");
+      if (signet && ici) ici.dataset.couleur = signet.dataset.couleur;
+      centrerOnglet();
+    })
+    .catch(function () {
+      // Page ouverte depuis le disque (file://) : le chargement est impossible,
+      // on ouvre simplement la page de l'office. Date hors du site : on le dit.
+      if (location.protocol === "file:") { location.replace(adresse.href); return; }
+      zone.innerHTML = "";
+      var p = document.createElement("p");
+      p.className = "attente";
+      p.innerHTML = "Le site ne contient pas encore l’office de ce jour. " +
+        "Choisis une date dans le <a href=\"calendrier.html\">calendrier</a>.";
+      zone.appendChild(p);
+    });
 })();

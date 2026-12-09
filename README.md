@@ -17,12 +17,18 @@ dans une église.
 
 ## Ce que fait le site
 
+- **Un accueil qui ouvre directement l’office du moment** : l’heure qui
+  correspond au jour et à l’heure où l’on ouvre le site (voir les plages
+  plus bas), sans changer d’adresse. Sous l’office, une courte présentation.
+- **Un menu « Autre office »** en haut de chaque page : revenir à l’office du
+  moment, choisir un jour et une heure, ouvrir le calendrier ou la page
+  « À propos ».
 - **Une page par heure et par jour**, avec le latin et le français côte à côte
   sur ordinateur, ou ligne sous ligne sur téléphone.
 - **Une page par jour**, avec le nom du jour liturgique, son rang, sa couleur
   et les liens vers les huit heures. L’heure du moment y est signalée.
-- **Un accueil** qui propose directement l’heure à dire maintenant, et un
-  calendrier de tous les jours disponibles.
+- **Un calendrier** (`calendrier.html`) de tous les jours disponibles, et une
+  page **« À propos »** (`apropos.html`) qui présente le bréviaire de 1962.
 - **Des réglages** (bouton « Aa ») : latin seul, français seul ou les deux ;
   taille du texte ; thème clair ou sombre pour prier la nuit. Ils sont gardés
   dans le navigateur.
@@ -64,6 +70,9 @@ python -m breviaire.construire --heures laudes vepres complies
 # Latin seul (voir la remarque sur les traductions plus bas)
 python -m breviaire.construire --sans-traduction
 
+# Avec l'adresse publique du site (balises canoniques, sitemap.xml)
+python -m breviaire.construire --url https://ton-identifiant.github.io/breviarium
+
 # Toutes les options
 python -m breviaire.construire --help
 ```
@@ -98,8 +107,38 @@ Publier le site → Run workflow**, en choisissant le premier jour et le
 nombre de jours.
 
 Pour un nom de domaine à toi (par exemple `breviaire.fr`), ajoute-le dans
-**Settings → Pages → Custom domain**, puis enlève l’option `--base` de la
-commande de génération dans le workflow.
+**Settings → Pages → Custom domain** : le workflow récupère tout seul la
+nouvelle adresse au prochain envoi.
+
+## Être trouvé sur Google
+
+Le site est préparé pour les moteurs de recherche :
+
+- chaque page a un titre et une description qui disent ce qu’elle contient
+  (« Laudes du mercredi 9 décembre 2026 — Bréviaire romain 1962
+  latin-français »…) ;
+- l’accueil et la page « À propos » présentent le bréviaire de saint Pie X,
+  les rubriques de 1960 et l’office d’avant Vatican II ;
+- chaque page indique son adresse officielle (balise canonique), une image
+  et un résumé pour les partages (WhatsApp, réseaux sociaux…), et des
+  données structurées (schema.org) ;
+- le fichier `sitemap.xml` liste toutes les pages.
+
+Pour que Google le découvre vite :
+
+1. Va sur <https://search.google.com/search-console>, ajoute une propriété
+   **« Préfixe de l’URL »** avec l’adresse complète du site
+   (`https://ton-identifiant.github.io/breviarium/`).
+2. Choisis la vérification par **balise HTML**. Google te donne une balise
+   `<meta name="google-site-verification" content="XXXX">` : copie seulement
+   le code `XXXX` dans la ligne `GOOGLE: ""` au début du workflow, envoie la
+   modification, attends la fin de la publication, puis clique sur
+   « Vérifier ».
+3. Dans **Sitemaps**, ajoute `sitemap.xml`.
+
+Le référencement prend ensuite quelques jours à quelques semaines. Les liens
+vers le site depuis d’autres pages (un blog, une paroisse, un réseau social)
+l’aident beaucoup.
 
 ## Organisation du code
 
@@ -110,8 +149,9 @@ breviaire/
   analyse.py      conversion du HTML du moteur en texte propre, ligne par ligne
   rendu.py        mise en page avec les gabarits
   construire.py   le programme principal (options, parallélisme, écriture des fichiers)
-gabarits/         gabarits HTML (Jinja2) : office, jour, accueil, page 404
-statique/         feuille de style, script, icône
+gabarits/         gabarits HTML (Jinja2) : accueil, office, jour, calendrier,
+                  à propos, page 404, barre du haut et menus
+statique/         feuille de style, script, icônes, image de partage
 engine/perlstub/  petit remplaçant du module Perl CGI, pour lancer le moteur sans serveur
 scripts/          téléchargement du moteur
 .github/workflows/publier.yml   génération et publication automatiques
@@ -122,9 +162,12 @@ Ce qu’on modifie le plus souvent :
 - **L’apparence** : `statique/style.css`. Les couleurs sont regroupées au
   début du fichier (`--rubrique` pour le rouge, `--violet`, `--vert`… pour les
   signets).
-- **Les plages horaires de « l’heure du moment »** : la liste `PLAGES` dans
-  `statique/app.js`. Avant 4 h du matin, le site propose les Complies de la
-  veille.
+- **Les plages horaires de « l’office du moment »** : la liste `PLAGES` dans
+  `statique/app.js`. Par défaut : Complies de la veille avant 4 h, Matines
+  dès 4 h, Laudes dès 6 h 30, Prime dès 8 h 30, Tierce dès 9 h 30, Sexte dès
+  11 h 30, None dès 14 h, Vêpres dès 17 h, Complies dès 20 h 30.
+- **Les textes de présentation** : `gabarits/accueil.html` (sous l’office du
+  moment) et `gabarits/apropos.html`.
 - **Les noms et les moments des heures** : `breviaire/heures.py`.
 - **La version des rubriques** : l’option `--version` (par défaut
   `Rubrics 1960 - 1960`). Le moteur connaît aussi `Divino Afflatu - 1954`

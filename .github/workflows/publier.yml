@@ -23,6 +23,9 @@ on:
 env:
   DEBUT: "2026-11-29"   # premier dimanche de l'Avent 2026
   JOURS: "765"          # jusqu'au 2 janvier 2029 (environ 330 Mo, sous la limite de 1 Go)
+  # Code de vérification Google Search Console (balise google-site-verification),
+  # à coller entre les guillemets une fois obtenu. Laisser vide sinon.
+  GOOGLE: ""
 
 permissions:
   contents: read
@@ -55,6 +58,10 @@ jobs:
       - name: Récupérer le moteur
         run: bash scripts/recuperer_moteur.sh
 
+      # Donne l'adresse publique du site (pour les balises canoniques et le sitemap).
+      - id: pages
+        uses: actions/configure-pages@v5
+
       - name: Générer le site
         env:
           TZ: Europe/Paris
@@ -63,9 +70,9 @@ jobs:
           --debut "${{ github.event.inputs.debut || env.DEBUT }}"
           --jours "${{ github.event.inputs.jours || env.JOURS }}"
           --taches 4
-          --base "/${{ github.event.repository.name }}"
-
-      - uses: actions/configure-pages@v5
+          --url "${{ steps.pages.outputs.base_url }}"
+          --base "${{ steps.pages.outputs.base_path }}"
+          --google "${{ env.GOOGLE }}"
 
       - uses: actions/upload-pages-artifact@v3
         with:
