@@ -25,7 +25,7 @@ env:
   JOURS: "765"          # jusqu'au 2 janvier 2029 (environ 330 Mo, sous la limite de 1 Go)
   # Code de vérification Google Search Console (balise google-site-verification),
   # à coller entre les guillemets une fois obtenu. Laisser vide sinon.
-  GOOGLE: ""
+  GOOGLE: "BTpQoHnarEE1dABa4MxSzOwsyTm4cslWL0EFpmYbguU"
 
 permissions:
   contents: read
