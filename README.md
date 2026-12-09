@@ -83,12 +83,19 @@ puis ouvrir <http://localhost:8000>.
 2. Dans le dépôt : **Settings → Pages → Build and deployment → Source :
    GitHub Actions**.
 3. Le fichier `.github/workflows/publier.yml` fait le reste : à chaque envoi
-   sur la branche `main`, et automatiquement chaque lundi, GitHub télécharge
-   le moteur, génère le site et le publie. Le site est alors à l’adresse
+   sur la branche `main`, GitHub télécharge le moteur, génère le site et le
+   publie. Le site est alors à l’adresse
    `https://<ton-identifiant>.github.io/<nom-du-dépôt>/`.
 
+Le site en ligne couvre une **période fixe**, de l’Avent 2026 au 2 janvier
+2029, et ne se régénère pas tout seul. Pour la prolonger, change `DEBUT` et
+`JOURS` au début du workflow, puis envoie la modification. Compte environ
+0,43 Mo par jour généré : GitHub Pages accepte jusqu’à 1 Go, soit à peu près
+six ans.
+
 Tu peux aussi lancer une publication à la main depuis l’onglet **Actions →
-Publier le site → Run workflow**, en choisissant le nombre de jours.
+Publier le site → Run workflow**, en choisissant le premier jour et le
+nombre de jours.
 
 Pour un nom de domaine à toi (par exemple `breviaire.fr`), ajoute-le dans
 **Settings → Pages → Custom domain**, puis enlève l’option `--base` de la

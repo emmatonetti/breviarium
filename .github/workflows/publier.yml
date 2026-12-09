@@ -1,21 +1,28 @@
-# Génère le site et le publie sur GitHub Pages.
+# Génère le site et le publie sur GitHub Pages :
 # - à chaque envoi (push) sur la branche main ;
-# - automatiquement chaque lundi, pour que le site couvre toujours
-#   la semaine passée et les quatre mois à venir ;
 # - à la demande, depuis l'onglet « Actions » (bouton « Run workflow »).
+#
+# Le site couvre une période fixe (par défaut de l'Avent 2026 au
+# 2 janvier 2029). Il ne se régénère pas tout seul : pour prolonger la
+# période, change DEBUT et JOURS ci-dessous et envoie la modification.
 
 name: Publier le site
 
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: "17 3 * * 1"   # lundi, 3 h 17 UTC
   workflow_dispatch:
     inputs:
+      debut:
+        description: "Premier jour (AAAA-MM-JJ)"
+        default: "2026-11-29"
       jours:
         description: "Nombre de jours à générer"
-        default: "128"
+        default: "765"
+
+env:
+  DEBUT: "2026-11-29"   # premier dimanche de l'Avent 2026
+  JOURS: "765"          # jusqu'au 2 janvier 2029 (environ 330 Mo, sous la limite de 1 Go)
 
 permissions:
   contents: read
@@ -53,7 +60,8 @@ jobs:
           TZ: Europe/Paris
         run: >
           python -m breviaire.construire
-          --jours "${{ github.event.inputs.jours || '128' }}"
+          --debut "${{ github.event.inputs.debut || env.DEBUT }}"
+          --jours "${{ github.event.inputs.jours || env.JOURS }}"
           --taches 4
           --base "/${{ github.event.repository.name }}"
 
